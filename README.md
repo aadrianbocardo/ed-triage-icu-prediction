@@ -5,8 +5,9 @@ acuity score from 1 (most urgent) to 5. This project asks: **using only what is
 known at triage, can a model predict who will enter the ICU within 24 hours,
 better than the acuity score alone?**
 
-**Yes.** On 62,919 test visits, flagging the riskiest 10% finds **68.5%** of
-future ICU patients with the model, against **47.7%** with acuity alone.
+**Yes.** On 62,919 test visits, flagging the 10% of visits with the highest
+predicted risk finds **68.5%** of future ICU patients with the model, against
+**47.7%** with acuity alone.
 
 ![Share of ICU patients found for each share of visits flagged](docs/figures/icu_cases_found.png)
 
@@ -63,8 +64,8 @@ a simpler model is preferred.
 |---|---|
 | ![ROC curves of three models](docs/figures/roc_curve.png) | ![Precision-recall curves of three models](docs/figures/precision_recall.png) |
 
-**Predicted risks match reality on the test set.** In the riskiest tenth of
-visits, CatBoost predicted 39.6% on average and 39.8% went to the ICU.
+**Predicted risks match reality on the test set.** In the 10% of visits with the
+highest predicted risk, CatBoost predicted 39.6% on average and 39.8% went to the ICU.
 
 | Calibration | Feature importance |
 |---|---|
@@ -89,7 +90,8 @@ little: for CatBoost with all features, validation log loss was 0.1352, 0.1344 a
 
 ### Does it work for everyone?
 
-CatBoost with all features, using one cutoff: the riskiest 10% of all visits.
+CatBoost with all features. One cutoff is used for everyone, flagging the 10% of
+all visits with the highest predicted risk.
 
 | Group | ICU rate | AUROC | ICU patients found |
 |---|---:|---:|---:|
@@ -168,3 +170,17 @@ src/evaluation/    metrics, confidence intervals and figures
 tests/             tests on invented data
 docs/              decisions, data dictionary and figures
 ```
+
+## References
+
+- Johnson, A., Bulgarelli, L., Pollard, T., Gow, B., Moody, B., Horng, S.,
+  Celi, L. A., & Mark, R. (2024). MIMIC-IV (version 3.1). PhysioNet.
+  RRID:SCR_007345. https://doi.org/10.13026/kpb9-mt58
+- Johnson, A., Bulgarelli, L., Pollard, T., Celi, L. A., Mark, R., & Horng, S.
+  (2023). MIMIC-IV-ED (version 2.2). PhysioNet. RRID:SCR_007345.
+  https://doi.org/10.13026/5ntk-km72
+
+## License
+
+The code is available under the [MIT License](LICENSE). The license does not cover
+the MIMIC data, which has its own terms on PhysioNet.
