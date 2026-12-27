@@ -1,0 +1,56 @@
+# Copy to config/config.yaml and fill in your paths. config.yaml is never committed.
+paths:
+  raw_dir: /path/to/raw/mimic
+  output_dir: outputs
+  log_dir: logs
+  temp_dir: .tmp
+
+# File locations, relative to raw_dir. Adjust to match your folders.
+tables:
+  edstays: ed/edstays.csv
+  triage: ed/triage.csv
+  patients: hosp/patients.csv
+  admissions: hosp/admissions.csv
+  icustays: icu/icustays.csv
+
+resources:
+  threads: 10
+
+cohort:
+  min_age: 18
+  outcome_window_hours: 24
+  # Only stays that start in one of these units count as ICU.
+  icu_units:
+    - Medical Intensive Care Unit (MICU)
+    - Medical/Surgical Intensive Care Unit (MICU/SICU)
+    - Cardiac Vascular Intensive Care Unit (CVICU)
+    - Surgical Intensive Care Unit (SICU)
+    - Coronary Care Unit (CCU)
+    - Trauma SICU (TSICU)
+    - Neuro Surgical Intensive Care Unit (Neuro SICU)
+    - Intensive Care Unit (ICU)
+
+splits:
+  # Share of patients. The rest is the test set.
+  train: 0.70
+  validation: 0.15
+  temporal:
+    train: ["2008 - 2010", "2011 - 2013"]
+    validation: ["2014 - 2016"]
+    test: ["2017 - 2019"]
+
+features:
+  chief_complaint_min_patients: 50
+
+models:
+  # Every value listed is tried; the validation set picks the best.
+  logistic_alpha: [0.01, 0.1, 1, 10, 100]
+  catboost_depth: [4, 6, 8]
+  catboost_learning_rate: 0.05
+  catboost_iterations: 3000
+
+evaluation:
+  bootstrap_samples: 1000
+  flagged_shares: [0.05, 0.10, 0.20]
+
+seed: 42
